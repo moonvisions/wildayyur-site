@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /moneyanalysis/
 Disallow: /projections/
+Disallow: /businessinformation/
 
 Sitemap: https://www.wildayyur.com/sitemap.xml
