@@ -1049,7 +1049,7 @@ class Component extends DCLogic {
     var now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
     // 1. glowing comet tail along the recent path
-    var LIFE = 950;
+    var LIFE = 712;
     var pts = (this._pts || []).filter(function (q) { return now - q.t < LIFE; });
     this._pts = pts;
     ctx.lineCap = 'round';
