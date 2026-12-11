@@ -57,7 +57,7 @@ a{color:#E9B48C}a:hover{color:#FFFFFF}
 .wa-btn{transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
 .wa-btn:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(181,83,44,.5);color:#FFFFFF}
 .wa-ghost{transition:background-color .35s,color .35s}
-.wa-ghost:hover{background-color:#F3E7D3;color:#1F2D3D}
+.wa-ghost:hover,.wa-ghost:focus-visible,.wa-ghost:active{background-color:#F3E7D3!important;color:#1F2D3D!important;border-color:#F3E7D3!important}
 .wa-card{transition:transform .55s cubic-bezier(.2,.7,.2,1),box-shadow .55s,border-color .55s}
 .wa-card:hover{transform:translateY(-8px);box-shadow:0 28px 56px rgba(58,42,32,.16);border-color:#D08A5B}
 .wa-room{transition:border-color .4s,background-color .4s}
@@ -86,7 +86,7 @@ a{color:#E9B48C}a:hover{color:#FFFFFF}
 @media (prefers-reduced-motion: reduce){.wa-ev-stars circle,.wa-ev-sun,.wa-ev-ring,.wa-ev-spark{animation:none;stroke-dashoffset:0;opacity:1}.wa-ev-stars circle{opacity:.3}}
 
 .wa-soon{font-family:Cardo,Georgia,serif;font-style:italic;font-size:1.25em;letter-spacing:.02em;text-transform:none;color:#E9B48C;display:inline-block;animation:waSoon .5s cubic-bezier(.2,.7,.2,1) both}
-.wa-ghost:hover .wa-soon,.wa-ghost:focus .wa-soon{color:#9A4423}
+.wa-ghost:hover .wa-soon,.wa-ghost:focus .wa-soon{color:#9A4423!important}
 @keyframes waSoon{0%{opacity:0;transform:translateY(8px);filter:blur(4px)}100%{opacity:1;transform:none;filter:none}}
 @media (prefers-reduced-motion: reduce){.wa-soon{animation:none}}
 .wa-day{transition:background .15s,color .15s,transform .15s}
