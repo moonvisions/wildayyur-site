@@ -945,6 +945,129 @@ var WA_TEMPLATE = "<div class=\"wa-root\" onMouseMove=\"{{ onMove }}\" style=\"p
 })();
 </script>
 <script>
+// Wild Ayyur chat assistant (answers from the owner-approved FAQ; falls back to email)
+function waChatInit() {
+(function () {
+  if (window.__waChat) return; window.__waChat = 1;
+  var EMAIL = 'info@wildayyur.com';
+  var FAQ = [
+    { k: 'room rooms bedroom bedrooms how many sleep capacity guests people beds bed king double twin', a: 'We have 4 rooms: 2 king rooms (up to 2 guests each) and 2 double rooms with two beds (up to 4 guests each). Every room has its own private bathroom.' },
+    { p: /how much|price|cost|rate|per night|expensive|cheap/, k: 'price prices cost costs much rate rates night nightly expensive cheap dirham dh mad usd dollar', a: 'Room prices are shown in the booking calculator on this page. Pick your rooms and dates under “Build your stay” and you’ll see the exact total.', go: '#prices', goLabel: 'Open the calculator' },
+    { k: 'minimum min nights one night 1 night single night short stay', a: 'There’s no minimum stay. One night is fine, though we always recommend a few to really slow down.' },
+    { k: 'child children kid kids family baby babies toddler infant crib cot', a: 'Children are welcome. The house isn’t set up for babies or toddlers, so we’re best suited to older kids.' },
+    { k: 'pet pets dog dogs cat cats animal animals', a: 'Sorry, pets aren’t allowed at Wild Ayyur.' },
+    { k: 'check-in checkin check in check-out checkout check out arrive arrival leave departure time early late', a: 'Check-in is from 15:00 and check-out is by 11:00. If you need something different, email us and we’ll do our best.' },
+    { k: 'pay payment paying card credit cash deposit booking.com online', a: 'You can pay in cash on arrival. Card payment online is coming soon. Nothing is charged when you request a booking here.' },
+    { k: 'open opening when launch start season 2027 summer available availability', a: 'We open to guests in summer 2027. You’re welcome to send a booking request or enquiry now.' },
+    { p: /airport|pick ?up|transfer/, k: 'airport pickup pick up pick-up transfer shuttle agadir drive driver collect', a: 'Yes, we offer airport pickup from Agadir: $40 per reservation, for up to 4 people. Agadir Airport is about 1 hour away.' },
+    { k: 'parking park car drive driving road 4x4 rental', a: 'Yes, there’s parking on site.' },
+    { p: /get (there|here)|how far|distance|directions|where are you|where is it|location|from agadir|taghazout|get to you/, k: 'taxi taxis bus transport public directions location located address map far distance', a: 'We’re in Paradise Valley in the Atlas foothills, about 1 hour from Agadir Airport and 45 minutes from Taghazout. Taxis are an option, and we also offer airport pickup ($40 per reservation, up to 4 people).' },
+    { k: 'breakfast morning included', a: 'Yes, breakfast is included with every stay.' },
+    { k: 'vegan vegetarian gluten gluten-free celiac allergy allergies diet dietary', a: 'We do have some vegan and gluten-free options, but we can’t fully cater full meals for special diets. Email us with any allergies before you arrive.' },
+    { k: 'alcohol wine beer drink drinks drinking bar', a: 'Alcohol isn’t served at Wild Ayyur.' },
+    { k: 'cook cooking kitchen self-catering fridge', a: 'Guest kitchens aren’t available, but breakfast is included and our café is there for you.' },
+    { k: 'cafe café food meals lunch dinner eat restaurant tea coffee', a: 'Our café serves coffee, mint tea and home-cooked meals with the valley in front of you, and visitors are welcome too. Breakfast is included for guests.' },
+    { p: /wi-?fi|internet/, k: 'wifi wi-fi internet connection online signal', a: 'Yes, there’s Wi-Fi. We still encourage you to disconnect to reconnect.' },
+    { k: 'air conditioning ac a/c heating heater hot cold temperature warm fan', a: 'There’s no air-conditioning or heating at the moment. Rooms do have hot water.' },
+    { k: 'hot water shower', a: 'Yes, there’s hot water, and every room has its own private bathroom.' },
+    { k: 'bathroom bathrooms private ensuite en-suite toilet', a: 'Yes, every room has its own private bathroom.' },
+    { k: 'towel towels linen linens sheets bedding', a: 'Towels and bed linen are provided.' },
+    { k: 'laundry wash washing clothes', a: 'Laundry is available for a small fee.' },
+    { k: 'pool swim swimming river water rock pools', a: 'There’s no pool, but there are hikes nearby to the river, where you can swim when it’s full.' },
+    { k: 'listening terrace hifi hi-fi music records vinyl speakers dj sound', a: 'The listening terrace is open every day from breakfast until 22:00. Guests can’t bring their own records, but if you’re an artist or DJ, email us with your request.' },
+    { k: 'art house art studio paint painting supplies easel canvas class classes workshop creative', a: 'The Art House has an easel, canvases and painting supplies, markers, art books, a listening area and lots of art on the walls. A jewelry station and music production computer may be added too.' },
+    { k: 'hike hikes hiking walk walks nearby activities things to do tour tours surf surfing taghazout explore', a: 'There are plenty of hikes all around Paradise Valley, right from the house. Taghazout, for surfing, is about 45 minutes away.' },
+    { p: /marr|wedding|ceremony|elope|bride|groom/, k: 'wedding weddings marry married marriage ceremony bride groom legal symbolic', a: 'Yes! Weddings are at the heart of Wild Ayyur. We host up to 40 wedding guests, with up to 15 staying over. Both legal and symbolic ceremonies are possible, and we provide catering (or you can bring your own).', go: '#plan', goLabel: 'Plan your wedding' },
+    { p: /whole (house|place|property)|rent (the|it|out)|private event|party|birthday|retreat|celebrat|how many (people|guests) .*(event|party)/, k: 'event events party celebration birthday retreat retreats group private hire rent whole house exclusive capacity maximum', a: 'You can rent the whole house for retreats, celebrations and private events: up to 40 guests for an event, with up to 15 staying over. Whole-house rental starts from around $1,500 per day, depending on your plans.', go: '#plan', goLabel: 'Plan your event' },
+    { k: 'catering caterer food vendor vendors bring own supplier', a: 'We provide catering for events, and you’re also welcome to bring your own caterer and suppliers.' },
+    { k: 'music curfew noise loud late night', a: 'Music stops at 22:00 every night, and quiet hours are 23:00 to 8:00.' },
+    { k: 'quiet hours rules house rules', a: 'Quiet hours are 23:00 to 8:00. Smoking is outside only. Visitors are welcome on the terrace and in the Art House, while rooms are for staying guests only.' },
+    { k: 'smoke smoking cigarette', a: 'Smoking is allowed outside only.' },
+    { k: 'visit visitors visiting public friends day guest come by tour drop in', a: 'Visitors are welcome! Come sit on the terrace, have a free mint tea and explore the art inside and out. Rooms are for staying guests only.' },
+    { k: 'language languages speak english french arabic darija', a: 'We speak English, French and Moroccan Darija.' },
+    { k: 'contact email reply response respond human person talk phone call', a: 'You can email us anytime at ' + EMAIL + '. We usually reply within 24 hours.' },
+    { k: 'cancel cancellation refund change dates', a: 'Cancellation is free until 4 days before arrival.' }
+  ];
+  var CHIPS = ['Room prices', 'Weddings & events', 'Airport pickup', 'Breakfast', 'Visiting for the day'];
+  var STOP = ' a an the is are do does i we you can there it to of for in on at and or my our your me with be what how any have has will would could please hi hello hey there ';
+  function words(t) { return (t.toLowerCase().replace(/[^a-z0-9à-ÿ\-\/ ]/g, ' ').match(/[a-z0-9à-ÿ\-\/]+/g) || []).filter(function (w) { return STOP.indexOf(' ' + w + ' ') < 0 && w.length > 1; }); }
+  function stem(w) { return w.replace(/(ing|ed|es|s)$/,''); }
+  FAQ.forEach(function (f) { f.ws = f.k.split(' '); });
+  function answer(q) {
+    var qw = words(q), lq = ' ' + q.toLowerCase() + ' ';
+    if (/^\s*(hi|hello|hey|salam|bonjour|hola)\b/i.test(q) && qw.length <= 1) return { a: 'Hello! Ask me anything about staying at Wild Ayyur, our café, or hosting a wedding or event.' };
+    if (/thank|merci|shukran/i.test(q)) return { a: 'You’re very welcome! Anything else I can help with?' };
+    var best = null, bs = 0;
+    FAQ.forEach(function (f) {
+      var sc = 0;
+      if (f.p && f.p.test(q.toLowerCase())) sc += 5;
+      f.ws.forEach(function (k) { if (qw.indexOf(k) >= 0) sc += 2; else if (k.length > 4 && qw.some(function (w) { return w.length > 3 && (stem(w) === stem(k)); })) sc += 1; });
+      if (sc > bs) { bs = sc; best = f; }
+    });
+    return bs >= 2 ? best : null;
+  }
+  var css = '.wa-cb{position:fixed;right:clamp(14px,2.4vw,26px);bottom:clamp(14px,2.4vw,26px);z-index:9000;font-family:Montserrat,system-ui,sans-serif}' +
+    '.wa-cb-btn{width:58px;height:58px;border-radius:50%;border:1px solid rgba(233,180,140,.55);background:radial-gradient(circle at 35% 30%,#2B3B4F,#142030);color:#F3E7D3;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px -8px rgba(0,0,0,.55),0 0 0 0 rgba(233,180,140,.5);animation:waCbP 4s ease-in-out infinite;transition:transform .3s}' +
+    '.wa-cb-btn:hover{transform:translateY(-3px) scale(1.04)}@keyframes waCbP{0%,70%,100%{box-shadow:0 10px 30px -8px rgba(0,0,0,.55),0 0 0 0 rgba(233,180,140,.45)}85%{box-shadow:0 10px 30px -8px rgba(0,0,0,.55),0 0 0 10px rgba(233,180,140,0)}}' +
+    '.wa-cb-p{position:absolute;right:0;bottom:72px;width:min(370px,calc(100vw - 28px));height:min(560px,calc(100vh - 110px));background:#F6EEE2;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 70px -20px rgba(0,0,0,.6);transform-origin:bottom right;transform:scale(.9) translateY(10px);opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s}' +
+    '.wa-cb.on .wa-cb-p{transform:none;opacity:1;pointer-events:auto}' +
+    '.wa-cb-h{background:linear-gradient(135deg,#1F2D3D,#142030);color:#F3E7D3;padding:16px 16px 14px 18px;display:flex;align-items:center;gap:12px}' +
+    '.wa-cb-h b{display:block;font-family:Cardo,Georgia,serif;font-weight:400;font-size:20px}.wa-cb-h small{font-size:11.5px;color:#C9D0D8}' +
+    '.wa-cb-x{margin-left:auto;background:none;border:0;color:#F3E7D3;font-size:24px;line-height:1;cursor:pointer;padding:4px 6px;border-radius:8px}.wa-cb-x:hover{background:rgba(243,231,211,.12)}' +
+    '.wa-cb-m{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}' +
+    '.wa-cb-b{max-width:86%;padding:11px 14px;border-radius:16px;font-size:14px;line-height:1.5;white-space:pre-wrap}' +
+    '.wa-cb-b.bot{background:#FFFFFF;color:#3A2A20;border-bottom-left-radius:5px;align-self:flex-start;box-shadow:0 2px 8px -4px rgba(58,42,32,.25)}' +
+    '.wa-cb-b.me{background:#9A4423;color:#F6EEE2;border-bottom-right-radius:5px;align-self:flex-end}' +
+    '.wa-cb-b a{color:#9A4423;font-weight:600}.wa-cb-act{display:inline-block;margin-top:8px;margin-right:6px;padding:7px 12px;border-radius:999px;background:#1F2D3D;color:#F3E7D3!important;text-decoration:none;font-size:12.5px;font-weight:600}' +
+    '.wa-cb-ch{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}.wa-cb-ch button{font:inherit;font-size:12.5px;padding:7px 12px;border-radius:999px;border:1px solid #D9C7AC;background:#FFF;color:#1F2D3D;cursor:pointer}.wa-cb-ch button:hover{border-color:#9A4423;color:#9A4423}' +
+    '.wa-cb-f{display:flex;gap:8px;padding:12px;border-top:1px solid #E6D8C4;background:#FBF6EE}.wa-cb-f input{flex:1;min-width:0;font:inherit;font-size:14px;padding:11px 14px;border-radius:999px;border:1.5px solid #D9C7AC;background:#FFF;color:#1F2D3D;outline:none}.wa-cb-f input:focus{border-color:#9A4423}' +
+    '.wa-cb-f button{width:44px;flex:0 0 44px;border-radius:50%;border:0;background:#9A4423;color:#F6EEE2;cursor:pointer;display:flex;align-items:center;justify-content:center}' +
+    '.wa-cb-e{text-align:center;font-size:12px;color:#5A4A3E;padding:0 12px 12px;background:#FBF6EE}.wa-cb-e a{color:#9A4423;font-weight:600}' +
+    '@media (prefers-reduced-motion:reduce){.wa-cb-btn{animation:none}}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  var root = document.createElement('div'); root.className = 'wa-cb';
+  root.innerHTML = '<div class="wa-cb-p" role="dialog" aria-label="Wild Ayyur assistant">' +
+    '<div class="wa-cb-h"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#142030" stroke="#B5532C"/><path d="M5 23 L12 15 L16 19 L21 12 L27 23 Z" fill="#B5532C"/><path d="M20 6a4 4 0 1 0 3.4 6.2A3.3 3.3 0 1 1 20 6z" fill="#F3E7D3"/></svg><div><b>Ask Wild Ayyur</b><small>Usually replies instantly</small></div><button class="wa-cb-x" aria-label="Close chat">×</button></div>' +
+    '<div class="wa-cb-m" aria-live="polite"></div><div class="wa-cb-ch"></div>' +
+    '<form class="wa-cb-f"><input type="text" placeholder="Type your question…" aria-label="Your question" maxlength="300"><button type="submit" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>' +
+    '<div class="wa-cb-e">Prefer a person? <a href="mailto:' + EMAIL + '">' + EMAIL + '</a></div></div>' +
+    '<button class="wa-cb-btn" aria-label="Open chat with Wild Ayyur" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z"/><circle cx="8.5" cy="11.5" r=".9" fill="currentColor"/><circle cx="12" cy="11.5" r=".9" fill="currentColor"/><circle cx="15.5" cy="11.5" r=".9" fill="currentColor"/></svg></button>';
+  document.body.appendChild(root);
+  var M = root.querySelector('.wa-cb-m'), CH = root.querySelector('.wa-cb-ch'), F = root.querySelector('form'), I = F.querySelector('input'), B = root.querySelector('.wa-cb-btn'), started = false;
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function add(html, who) { var d = document.createElement('div'); d.className = 'wa-cb-b ' + who; d.innerHTML = html; M.appendChild(d); M.scrollTop = M.scrollHeight; return d; }
+  function mail(q) { return 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Question from the website') + '&body=' + encodeURIComponent('Hello Wild Ayyur,\n\n' + (q || '') + '\n\n'); }
+  function chips() { CH.innerHTML = ''; CHIPS.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.textContent = c; b.onclick = function () { ask(c); }; CH.appendChild(b); }); }
+  function ask(q) {
+    q = (q || '').trim(); if (!q) return; add(esc(q), 'me'); CH.innerHTML = '';
+    var r = answer(q);
+    setTimeout(function () {
+      if (r) {
+        var h = esc(r.a);
+        if (r.go) h += '<br><a class="wa-cb-act" href="' + r.go + '" data-go="1">' + esc(r.goLabel) + '</a>';
+        h += '<br><a href="' + mail(q) + '" style="font-size:12.5px">Still have questions? Email us</a>';
+        add(h, 'bot');
+      } else {
+        add('I’m not sure about that one, and I’d rather not guess. Our team will happily answer personally, usually within 24 hours.<br><a class="wa-cb-act" href="' + mail(q) + '">Email us your question</a>', 'bot');
+      }
+    }, 380);
+  }
+  M.addEventListener('click', function (e) { var a = e.target.closest('a[data-go]'); if (!a) return; e.preventDefault(); var t = document.querySelector(a.getAttribute('href')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); if (window.innerWidth < 640) toggle(false); });
+  function toggle(on) {
+    on = on === undefined ? !root.classList.contains('on') : on;
+    root.classList.toggle('on', on); B.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on && !started) { started = true; add('Hi! 👋 I’m the Wild Ayyur assistant. Ask me about rooms, prices, getting here, the café, or hosting a wedding or event.', 'bot'); chips(); }
+    if (on && window.innerWidth >= 640) setTimeout(function () { I.focus(); }, 250);
+  }
+  B.onclick = function () { toggle(); };
+  root.querySelector('.wa-cb-x').onclick = function () { toggle(false); B.focus(); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('on')) { toggle(false); B.focus(); } });
+  F.onsubmit = function (e) { e.preventDefault(); var q = I.value; I.value = ''; ask(q); };
+  window.__waChatAnswer = answer;
+})();
+}
+if (typeof document !== "undefined") { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", waChatInit); else setTimeout(waChatInit, 0); }
+
 class Component extends DCLogic {
   getS() {
     return Object.assign({ king: 1, dbl: 0, nights: 2, guests: 2, arrival: '', calOff: null, pick: 'in', bookOpen: false, bookSent: false, agreed: false, errs: {}, copied: false }, this.state || {});
