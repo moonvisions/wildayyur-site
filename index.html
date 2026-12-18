@@ -118,9 +118,38 @@ a{color:#E9B48C}a:hover{color:#FFFFFF}
 .wa-trio p{margin:0;font-size:14.5px;color:#A9B3BF;max-width:240px}
 #top,#house,#prices,#retreats,#contact,.wa-blend,[aria-label^="Boutique guesthouse, caf"],.wa-cb{zoom:1.1}
 .wa-root{zoom:1.1}
+@media (max-width:560px){
+#prices .wa-room{text-align:center;align-items:center!important}
+#prices .wa-room div{align-items:center!important}
+#wa-cal{align-self:stretch;width:100%}
+#wa-cal>div{align-self:stretch!important;width:100%}
+#prices [role=group]{justify-content:center!important}
+#prices .wa-room>div>div{text-align:center}
+#prices aside{text-align:center}
+#prices aside>div:first-child{justify-content:center!important;gap:12px!important}
+#prices aside [style*="space-between"]{flex-direction:column!important;align-items:center!important;gap:4px!important}
+#prices aside [style*="flex-direction: column"]{align-items:center!important}
+#prices aside p{text-align:center!important}
+.wa-feat{align-items:center!important;text-align:center}
+.wa-feat>div:first-child{justify-content:center!important;gap:16px!important}
+.wa-feat-ul{align-items:center}
+.wa-feat-ul li{padding-left:0}
+.wa-feat-ul li:before{position:relative;display:inline-block;left:auto;top:-2px;margin-right:10px}
+.wa-feat-cta{align-self:center!important}
+.wa-plan{text-align:center}
+.wa-plan>div{align-items:center!important}
+.wa-plan [role=radiogroup]{justify-content:center!important}
+.wa-plan-row,.wa-plan-l{width:100%}
+.wa-plan-l{text-align:center}
+.wa-plan-l input,.wa-plan-l textarea{text-align:center}
+.wa-plan-btn{align-self:center!important}
+.wa-spaces .wa-card{display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important}
+.wa-spaces .wa-card>span:nth-of-type(3){justify-content:center}
+}
+
 @media (max-width:1100px){.wa-spaces .wa-card{padding:26px 20px 22px!important;border-radius:20px!important}.wa-spaces .wa-card>span:nth-of-type(1){font-size:23px!important}.wa-spaces .wa-card>span:nth-of-type(2){font-size:14.5px}}
 @media (max-width:820px){.wa-spaces .wa-card{padding:18px 12px 16px!important;gap:8px!important;border-radius:16px!important}.wa-spaces .wa-card>svg:first-child{width:34px;height:34px}.wa-spaces .wa-card>span:nth-of-type(1){font-size:18px!important;margin-top:2px!important}.wa-spaces .wa-card>span:nth-of-type(2){font-size:12.5px;line-height:1.45}.wa-spaces .wa-card>span:nth-of-type(3){font-size:9.5px!important;letter-spacing:1px!important;gap:5px!important;padding-top:8px!important}.wa-spaces .wa-card>span:nth-of-type(3) svg{width:14px;height:14px}}
-@media (max-width:560px){.wa-spaces{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}.wa-spaces #wa-gallery{order:var(--mo)!important}.wa-spaces .wa-card{padding:20px 20px 18px!important;gap:6px!important;display:grid!important;grid-template-columns:44px 1fr;column-gap:16px!important;align-items:start}.wa-spaces .wa-card>svg:first-child{width:40px;height:40px;grid-row:1 / span 3}.wa-spaces .wa-card>span{grid-column:2}.wa-spaces .wa-card>span:nth-of-type(1){font-size:22px!important;margin-top:0!important}.wa-spaces .wa-card>span:nth-of-type(2){font-size:14.5px;display:block}.wa-spaces .wa-card>span:nth-of-type(3){font-size:11px!important;letter-spacing:1.6px!important;padding-top:6px!important}}
+@media (max-width:560px){.wa-spaces{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}.wa-spaces #wa-gallery{order:var(--mo)!important}.wa-spaces .wa-card{padding:22px 20px 20px!important;gap:8px!important;display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important}.wa-spaces .wa-card>svg:first-child{width:40px;height:40px}.wa-spaces .wa-card>span:nth-of-type(1){font-size:22px!important;margin-top:0!important}.wa-spaces .wa-card>span:nth-of-type(2){font-size:14.5px;display:block}.wa-spaces .wa-card>span:nth-of-type(3){font-size:11px!important;letter-spacing:1.6px!important;padding-top:6px!important}}
 
 @media (max-width:480px){.wa-cce{gap:8px 12px;letter-spacing:1.6px;font-size:9.5px}.wa-cce span{gap:5px}.wa-cce svg{width:15px;height:15px}}
 .wa-ev-stars circle{fill:#F3E7D3;opacity:.0;animation:waTw 5s ease-in-out infinite}
